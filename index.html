@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SparkleWash — Booking Cuci Mobil</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Professional font pairing: Plus Jakarta Sans + Fraunces -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700;900&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        fontFamily: {
+          sans:    ['"Plus Jakarta Sans"', 'sans-serif'],
+          display: ['Fraunces', 'serif'],
+        },
+        colors: {
+          primary: { 50:'#f0f7ff', 100:'#dbeeff', 300:'#93c5fd', 500:'#3b82f6', 600:'#2563eb', 700:'#1d4ed8', 900:'#1e3a8a' },
+          ink:     { DEFAULT:'#0f172a', muted:'#64748b', light:'#94a3b8', faint:'#f1f5f9' },
+        },
+      }}
+    }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; color: #0f172a; -webkit-font-smoothing: antialiased; }
+
+    /* ── Typography ── */
+    .h-display { font-family: 'Fraunces', serif; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+    .h-title    { font-family: 'Fraunces', serif; font-weight: 600; line-height: 1.25; }
+    .label-xs   { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #94a3b8; }
+
+    /* ── Page transitions ── */
+    .page { display: none; }
+    .page.active { display: block; animation: pageIn 0.28s ease; }
+    @keyframes pageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    /* ── Hero ── */
+    .hero-bg {
+      background: linear-gradient(140deg, #0f172a 0%, #1e3a8a 50%, #1d4ed8 100%);
+      position: relative; overflow: hidden;
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .hero-glow {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, rgba(59,130,246,0.25) 0%, transparent 70%);
+    }
+
+    /* ── Cards ── */
+    .card { background: white; border-radius: 16px; border: 1px solid #e2e8f0; }
+    .card-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .card-lift:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(15,23,42,0.10); }
+
+    /* ── Inputs ── */
+    .inp {
+      width: 100%; padding: 11px 16px;
+      border: 1.5px solid #e2e8f0; border-radius: 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.875rem; color: #0f172a;
+      background: #fff; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .inp:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+    .inp::placeholder { color: #94a3b8; }
+    label.lbl { display: block; font-size: 0.8125rem; font-weight: 600; color: #374151; margin-bottom: 6px; }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 24px; border-radius: 10px; font-size: 0.875rem; font-weight: 600;
+      background: #2563eb; color: white; border: none; cursor: pointer;
+      transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+    }
+    .btn-primary:hover { background: #1d4ed8; box-shadow: 0 4px 12px rgba(37,99,235,0.35); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 24px; border-radius: 10px; font-size: 0.875rem; font-weight: 600;
+      background: white; color: #374151; border: 1.5px solid #e2e8f0; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-secondary:hover { background: #f8fafc; border-color: #cbd5e1; }
+
+    .btn-danger {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
+      background: #fef2f2; color: #dc2626; border: none; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-danger:hover { background: #fee2e2; }
+
+    .btn-edit {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
+      background: #eff6ff; color: #2563eb; border: none; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-edit:hover { background: #dbeafe; }
+
+    /* ── Status badges ── */
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; border-radius: 99px;
+      font-size: 0.72rem; font-weight: 600; white-space: nowrap;
+    }
+    .badge-pending     { background: #fef9c3; color: #854d0e; }
+    .badge-confirmed   { background: #dbeafe; color: #1e40af; }
+    .badge-in_progress { background: #ede9fe; color: #6d28d9; }
+    .badge-completed   { background: #dcfce7; color: #166534; }
+    .badge-cancelled   { background: #fee2e2; color: #991b1b; }
+    .badge-active      { background: #dcfce7; color: #166534; }
+    .badge-inactive    { background: #f1f5f9; color: #64748b; }
+
+    /* ── Step indicator ── */
+    .step-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; transition: all 0.2s; }
+    .step-active   { background: #2563eb; color: white; box-shadow: 0 0 0 4px rgba(37,99,235,0.15); }
+    .step-done     { background: #dcfce7; color: #166534; }
+    .step-inactive { background: #f1f5f9; color: #94a3b8; }
+
+    /* ── Modal ── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(2px); }
+    .modal-box { background: white; border-radius: 20px; padding: 32px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(15,23,42,0.25); }
+
+    /* ── Table ── */
+    .tbl-head th { padding: 10px 16px; text-align: left; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #64748b; background: #f8fafc; }
+    .tbl-row td  { padding: 14px 16px; font-size: 0.875rem; border-top: 1px solid #f1f5f9; }
+    .tbl-row:hover td { background: #fafbfc; }
+
+    /* ── Category pills ── */
+    .pill { padding: 6px 16px; border-radius: 99px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.15s; border: 1.5px solid transparent; }
+    .pill-active { background: #2563eb; color: white; }
+    .pill-idle   { background: white; color: #64748b; border-color: #e2e8f0; }
+    .pill-idle:hover { border-color: #93c5fd; color: #2563eb; }
+
+    /* ── Booking service select ── */
+    .svc-opt { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border: 2px solid #e2e8f0; border-radius: 12px; cursor: pointer; transition: all 0.15s; }
+    .svc-opt:hover  { border-color: #93c5fd; }
+    .svc-opt.picked { border-color: #2563eb; background: #eff6ff; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+
+    /* ── Spinner ── */
+    .spinner { width: 28px; height: 28px; border: 3px solid #e2e8f0; border-top-color: #3b82f6; border-radius: 50%; animation: spin 0.65s linear infinite; margin: 48px auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Divider ── */
+    .divider { height: 1px; background: #f1f5f9; margin: 20px 0; }
+
+    /* ── Nav active ── */
+    .nav-link { padding: 4px 0; font-size: 0.875rem; font-weight: 500; color: #64748b; transition: color 0.15s; border-bottom: 2px solid transparent; }
+    .nav-link:hover, .nav-link.active { color: #2563eb; border-bottom-color: #2563eb; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════════ -->
+<nav style="position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,0.97);backdrop-filter:blur(12px);border-bottom:1px solid #f1f5f9;box-shadow:0 1px 3px rgba(15,23,42,0.06);">
+  <div style="max-width:1200px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;">
+
+    <button onclick="showPage('home')" style="display:flex;align-items:center;gap:10px;background:none;border:none;cursor:pointer;">
+      <div style="width:34px;height:34px;background:#2563eb;border-radius:9px;display:flex;align-items:center;justify-content:center;">
+        <i data-lucide="droplets" style="width:18px;height:18px;color:white;"></i>
+      </div>
+      <span class="h-title" style="font-size:1.2rem;color:#0f172a;">Sparkle<span style="color:#2563eb;">Wash</span></span>
+    </button>
+
+    <div style="display:flex;align-items:center;gap:28px;">
+      <button class="nav-link" onclick="showPage('home')">Beranda</button>
+      <button class="nav-link" onclick="showPage('services')">Layanan</button>
+      <button class="nav-link" onclick="requireLogin(()=>showPage('booking'))">Booking</button>
+      <button class="nav-link" onclick="requireLogin(()=>showPage('my-bookings'))">Pesanan Saya</button>
+      <button class="nav-link" id="nav-admin" style="display:none;" onclick="showPage('admin')">Admin</button>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button id="btn-login" onclick="showPage('login')" class="btn-secondary" style="padding:8px 18px;font-size:0.8125rem;">Masuk</button>
+      <button id="btn-register" onclick="showPage('register')" class="btn-primary" style="padding:8px 18px;font-size:0.8125rem;">Daftar</button>
+      <div id="user-menu" style="display:none;align-items:center;gap:12px;">
+        <span style="font-size:0.8125rem;color:#64748b;">Halo, <strong id="user-name-nav" style="color:#0f172a;"></strong></span>
+        <button onclick="logout()" class="btn-danger" style="font-size:0.8rem;">Keluar</button>
+      </div>
+    </div>
+
+  </div>
+</nav>
+
+<main style="padding-top:64px;">
+
+<!-- ══════════════════════════════════════════ HOME ══ -->
+<div class="page active" id="page-home">
+
+  <!-- Hero -->
+  <section class="hero-bg" style="padding:100px 24px 90px;color:white;position:relative;">
+    <div class="hero-grid"></div>
+    <div class="hero-glow" style="width:600px;height:600px;top:-200px;right:-100px;"></div>
+    <div class="hero-glow" style="width:400px;height:400px;bottom:-100px;left:-50px;"></div>
+
+    <div style="max-width:680px;margin:0 auto;text-align:center;position:relative;z-index:1;">
+      <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:99px;padding:6px 16px;font-size:0.8rem;margin-bottom:28px;">
+        <i data-lucide="map-pin" style="width:13px;height:13px;color:#93c5fd;"></i>
+        Surabaya, Jawa Timur
+      </div>
+      <h1 class="h-display" style="font-size:clamp(2.5rem,6vw,4rem);color:white;margin-bottom:20px;">
+        Perawatan Kendaraan<br>
+        <span style="color:#93c5fd;">Berkelas & Mudah</span>
+      </h1>
+      <p style="font-size:1.0625rem;color:#94a3b8;line-height:1.7;margin-bottom:36px;max-width:520px;margin-left:auto;margin-right:auto;">
+        Booking layanan cuci mobil premium secara online. Pilih jadwal, tentukan layanan, dan kami hadir untuk melayani.
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="requireLogin(()=>showPage('booking'))" class="btn-primary" style="padding:14px 28px;font-size:0.9375rem;">
+          <i data-lucide="calendar-check" style="width:17px;height:17px;"></i>
+          Booking Sekarang
+        </button>
+        <button onclick="showPage('services')" class="btn-secondary" style="padding:14px 28px;font-size:0.9375rem;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);color:white;">
+          Lihat Layanan
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Bar -->
+  <div style="background:white;border-bottom:1px solid #f1f5f9;">
+    <div style="max-width:900px;margin:0 auto;padding:28px 24px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:center;">
+      <div><p class="h-title" style="font-size:1.75rem;color:#2563eb;">500+</p><p style="font-size:0.8rem;color:#64748b;margin-top:4px;">Pelanggan</p></div>
+      <div><p class="h-title" style="font-size:1.75rem;color:#2563eb;">6</p><p style="font-size:0.8rem;color:#64748b;margin-top:4px;">Paket Layanan</p></div>
+      <div><p class="h-title" style="font-size:1.75rem;color:#2563eb;">3 Th</p><p style="font-size:0.8rem;color:#64748b;margin-top:4px;">Berpengalaman</p></div>
+      <div><p class="h-title" style="font-size:1.75rem;color:#2563eb;">4.9★</p><p style="font-size:0.8rem;color:#64748b;margin-top:4px;">Rating</p></div>
+    </div>
+  </div>
+
+  <!-- Preview Services -->
+  <section style="background:#f8fafc;padding:72px 24px;">
+    <div style="max-width:1100px;margin:0 auto;">
+      <div style="margin-bottom:40px;">
+        <p class="label-xs">Paket Pilihan</p>
+        <h2 class="h-title" style="font-size:1.875rem;color:#0f172a;margin-top:8px;">Layanan Terbaik Kami</h2>
+      </div>
+      <div id="home-preview" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin-bottom:32px;">
+        <div class="spinner" style="grid-column:1/-1;"></div>
+      </div>
+      <button onclick="showPage('services')" class="btn-primary">Lihat Semua Layanan <i data-lucide="arrow-right" style="width:15px;height:15px;"></i></button>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section style="padding:72px 24px;background:white;">
+    <div style="max-width:1100px;margin:0 auto;">
+      <div style="text-align:center;margin-bottom:48px;">
+        <p class="label-xs">Keunggulan Kami</p>
+        <h2 class="h-title" style="font-size:1.875rem;color:#0f172a;margin-top:8px;">Kenapa Pilih SparkleWash?</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;">
+        <div class="card" style="padding:28px;">
+          <div style="width:44px;height:44px;background:#eff6ff;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
+            <i data-lucide="clock" style="width:22px;height:22px;color:#2563eb;"></i>
+          </div>
+          <h3 style="font-weight:700;font-size:0.9375rem;margin-bottom:8px;">Booking 24 Jam</h3>
+          <p style="font-size:0.8rem;color:#64748b;line-height:1.7;">Pesan kapan saja tanpa perlu antri langsung di lokasi</p>
+        </div>
+        <div class="card" style="padding:28px;">
+          <div style="width:44px;height:44px;background:#fff7ed;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
+            <i data-lucide="shield-check" style="width:22px;height:22px;color:#f97316;"></i>
+          </div>
+          <h3 style="font-weight:700;font-size:0.9375rem;margin-bottom:8px;">Produk Premium</h3>
+          <p style="font-size:0.8rem;color:#64748b;line-height:1.7;">Menggunakan sabun dan produk detailing berkualitas tinggi</p>
+        </div>
+        <div class="card" style="padding:28px;">
+          <div style="width:44px;height:44px;background:#f0fdf4;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
+            <i data-lucide="users" style="width:22px;height:22px;color:#22c55e;"></i>
+          </div>
+          <h3 style="font-weight:700;font-size:0.9375rem;margin-bottom:8px;">Tim Profesional</h3>
+          <p style="font-size:0.8rem;color:#64748b;line-height:1.7;">Teknisi terlatih dan berpengalaman menangani berbagai kendaraan</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ══════════════════════════════════════════ SERVICES ══ -->
+<div class="page" id="page-services">
+  <div style="max-width:1100px;margin:0 auto;padding:56px 24px;">
+    <div style="margin-bottom:36px;">
+      <p class="label-xs">Pilih Sesuai Kebutuhan</p>
+      <h2 class="h-title" style="font-size:2rem;color:#0f172a;margin-top:8px;">Paket Layanan</h2>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:36px;" id="cat-pills">
+      <button class="pill pill-active" data-cat="all" onclick="filterCat(this,'all')">Semua</button>
+      <button class="pill pill-idle" data-cat="basic" onclick="filterCat(this,'basic')">Basic</button>
+      <button class="pill pill-idle" data-cat="premium" onclick="filterCat(this,'premium')">Premium</button>
+      <button class="pill pill-idle" data-cat="ultimate" onclick="filterCat(this,'ultimate')">Ultimate</button>
+    </div>
+    <div id="services-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;">
+      <div class="spinner" style="grid-column:1/-1;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ BOOKING ══ -->
+<div class="page" id="page-booking">
+  <div style="max-width:600px;margin:0 auto;padding:56px 24px;">
+
+    <div style="margin-bottom:36px;">
+      <p class="label-xs">Form Pemesanan</p>
+      <h2 class="h-title" style="font-size:2rem;color:#0f172a;margin-top:8px;">Buat Booking</h2>
+    </div>
+
+    <!-- Step Indicator -->
+    <div style="display:flex;align-items:center;margin-bottom:36px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="step-dot step-active" id="sd1">1</div>
+        <span style="font-size:0.8125rem;font-weight:600;color:#0f172a;">Layanan</span>
+      </div>
+      <div style="flex:1;height:1px;background:#e2e8f0;margin:0 12px;"></div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="step-dot step-inactive" id="sd2">2</div>
+        <span style="font-size:0.8125rem;font-weight:600;color:#94a3b8;" id="sl2">Kendaraan</span>
+      </div>
+      <div style="flex:1;height:1px;background:#e2e8f0;margin:0 12px;"></div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="step-dot step-inactive" id="sd3">3</div>
+        <span style="font-size:0.8125rem;font-weight:600;color:#94a3b8;" id="sl3">Jadwal</span>
+      </div>
+    </div>
+
+    <div class="card" style="padding:32px;">
+
+      <!-- Step 1: Service -->
+      <div id="bs1">
+        <h3 style="font-weight:700;font-size:1rem;margin-bottom:18px;color:#0f172a;">Pilih Layanan</h3>
+        <div id="bk-list" style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
+          <div class="spinner"></div>
+        </div>
+        <button onclick="goStep(2)" class="btn-primary" style="width:100%;justify-content:center;">Lanjutkan <i data-lucide="arrow-right" style="width:15px;height:15px;"></i></button>
+      </div>
+
+      <!-- Step 2: Vehicle -->
+      <div id="bs2" style="display:none;">
+        <h3 style="font-weight:700;font-size:1rem;margin-bottom:18px;color:#0f172a;">Data Kendaraan</h3>
+        <div style="display:flex;flex-direction:column;gap:16px;margin-bottom:24px;">
+          <div>
+            <label class="lbl">Plat Nomor *</label>
+            <input type="text" id="vplate" placeholder="Contoh: L 1234 AB" class="inp">
+          </div>
+          <div>
+            <label class="lbl">Tipe Kendaraan *</label>
+            <select id="vtype" class="inp" onchange="calcPreview()">
+              <option value="sedan">Sedan (×1.0)</option>
+              <option value="mpv">MPV (×1.2)</option>
+              <option value="suv">SUV (×1.3)</option>
+              <option value="truck">Truck / Pick-up (×1.5)</option>
+              <option value="motorcycle">Motor (×0.7)</option>
+            </select>
+          </div>
+          <div id="price-preview" style="display:none;background:#eff6ff;border:1.5px solid #dbeafe;border-radius:12px;padding:14px 16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:0.8rem;color:#64748b;">Estimasi Harga</span>
+              <span class="h-title" style="font-size:1.25rem;color:#2563eb;" id="price-val">—</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button onclick="goStep(1)" class="btn-secondary" style="flex:1;justify-content:center;"><i data-lucide="arrow-left" style="width:15px;height:15px;"></i> Kembali</button>
+          <button onclick="goStep(3)" class="btn-primary" style="flex:1;justify-content:center;">Lanjutkan <i data-lucide="arrow-right" style="width:15px;height:15px;"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 3: Schedule -->
+      <div id="bs3" style="display:none;">
+        <h3 style="font-weight:700;font-size:1rem;margin-bottom:18px;color:#0f172a;">Pilih Jadwal</h3>
+        <div style="display:flex;flex-direction:column;gap:16px;margin-bottom:24px;">
+          <div>
+            <label class="lbl">Tanggal *</label>
+            <input type="date" id="bdate" class="inp">
+          </div>
+          <div>
+            <label class="lbl">Jam *</label>
+            <select id="btime" class="inp">
+              <option value="">-- Pilih Jam --</option>
+              <option value="08:00:00">08:00</option>
+              <option value="09:00:00">09:00</option>
+              <option value="10:00:00">10:00</option>
+              <option value="11:00:00">11:00</option>
+              <option value="13:00:00">13:00</option>
+              <option value="14:00:00">14:00</option>
+              <option value="15:00:00">15:00</option>
+              <option value="16:00:00">16:00</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">Catatan (opsional)</label>
+            <textarea id="bnotes" rows="3" placeholder="Misal: ada goresan di pintu kiri..." class="inp" style="resize:none;"></textarea>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button onclick="goStep(2)" class="btn-secondary" style="flex:1;justify-content:center;"><i data-lucide="arrow-left" style="width:15px;height:15px;"></i> Kembali</button>
+          <button onclick="submitBooking()" id="btn-submit-bk" class="btn-primary" style="flex:1;justify-content:center;">
+            <i data-lucide="check" style="width:15px;height:15px;"></i> Konfirmasi
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ MY BOOKINGS ══ -->
+<div class="page" id="page-my-bookings">
+  <div style="max-width:860px;margin:0 auto;padding:56px 24px;">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:32px;">
+      <div>
+        <p class="label-xs">Riwayat</p>
+        <h2 class="h-title" style="font-size:2rem;color:#0f172a;margin-top:8px;">Pesanan Saya</h2>
+      </div>
+      <button onclick="requireLogin(()=>showPage('booking'))" class="btn-primary">
+        <i data-lucide="plus" style="width:15px;height:15px;"></i> Booking Baru
+      </button>
+    </div>
+    <div id="my-bookings-list"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ ADMIN ══ -->
+<div class="page" id="page-admin">
+  <div style="max-width:1200px;margin:0 auto;padding:56px 24px;">
+
+    <div style="margin-bottom:36px;">
+      <p class="label-xs">Panel Kontrol</p>
+      <h2 class="h-title" style="font-size:2rem;color:#0f172a;margin-top:8px;">Dashboard Admin</h2>
+    </div>
+
+    <!-- Stats -->
+    <div id="admin-stats" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:36px;">
+      <div class="spinner" style="grid-column:1/-1;"></div>
+    </div>
+
+    <!-- Tabs -->
+    <div style="display:flex;gap:8px;margin-bottom:24px;border-bottom:2px solid #f1f5f9;padding-bottom:0;">
+      <button class="admin-tab" data-tab="bookings" onclick="switchTab('bookings')"
+        style="padding:10px 20px;font-size:0.875rem;font-weight:600;border:none;background:none;cursor:pointer;color:#2563eb;border-bottom:2px solid #2563eb;margin-bottom:-2px;">
+        Kelola Booking
+      </button>
+      <button class="admin-tab" data-tab="svc"  onclick="switchTab('svc')"
+        style="padding:10px 20px;font-size:0.875rem;font-weight:600;border:none;background:none;cursor:pointer;color:#64748b;border-bottom:2px solid transparent;margin-bottom:-2px;">
+        Kelola Layanan
+      </button>
+    </div>
+
+    <!-- Tab: Bookings -->
+    <div id="tab-bookings">
+      <div class="card" style="overflow:hidden;">
+        <div style="padding:18px 20px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <span style="font-weight:700;font-size:0.9375rem;">Semua Booking</span>
+          <select id="filter-status" onchange="loadAdminBk()" class="inp" style="width:auto;padding:8px 14px;font-size:0.8rem;">
+            <option value="">Semua Status</option>
+            <option value="pending">Menunggu</option>
+            <option value="confirmed">Dikonfirmasi</option>
+            <option value="in_progress">Sedang Proses</option>
+            <option value="completed">Selesai</option>
+            <option value="cancelled">Dibatalkan</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;">
+            <thead><tr class="tbl-head">
+              <th>Kode</th><th>Pelanggan</th><th>Layanan</th><th>Kendaraan</th><th>Jadwal</th><th>Total</th><th>Status</th><th>Aksi</th>
+            </tr></thead>
+            <tbody id="bk-table"><tr><td colspan="8" style="text-align:center;padding:48px;color:#94a3b8;">Memuat...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Services -->
+    <div id="tab-svc" style="display:none;">
+      <div class="card" style="overflow:hidden;">
+        <div style="padding:18px 20px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-weight:700;font-size:0.9375rem;">Manajemen Layanan</span>
+          <button onclick="openSvcModal()" class="btn-primary" style="padding:8px 16px;font-size:0.8rem;">
+            <i data-lucide="plus" style="width:14px;height:14px;"></i> Tambah Layanan
+          </button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;">
+            <thead><tr class="tbl-head">
+              <th>Nama Layanan</th><th>Kategori</th><th>Harga</th><th>Durasi</th><th>Status</th><th>Aksi</th>
+            </tr></thead>
+            <tbody id="svc-table"><tr><td colspan="6" style="text-align:center;padding:48px;color:#94a3b8;">Memuat...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ LOGIN ══ -->
+<div class="page" id="page-login">
+  <div style="min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:48px 24px;">
+    <div style="width:100%;max-width:420px;">
+      <div style="text-align:center;margin-bottom:32px;">
+        <div style="width:52px;height:52px;background:#2563eb;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+          <i data-lucide="log-in" style="width:24px;height:24px;color:white;"></i>
+        </div>
+        <h2 class="h-title" style="font-size:1.75rem;color:#0f172a;">Selamat Datang</h2>
+        <p style="font-size:0.8125rem;color:#64748b;margin-top:6px;">Masuk untuk melanjutkan</p>
+      </div>
+      <div class="card" style="padding:32px;">
+        <div style="display:flex;flex-direction:column;gap:16px;margin-bottom:20px;">
+          <div><label class="lbl">Email</label><input type="email" id="li-email" placeholder="nama@email.com" class="inp"></div>
+          <div><label class="lbl">Password</label><input type="password" id="li-pw" placeholder="Kata sandi" class="inp" onkeydown="if(event.key==='Enter')doLogin()"></div>
+        </div>
+        <button onclick="doLogin()" id="btn-login-go" class="btn-primary" style="width:100%;justify-content:center;padding:13px;">Masuk</button>
+        <div class="divider"></div>
+        <p style="text-align:center;font-size:0.8125rem;color:#64748b;">
+          Belum punya akun? <button onclick="showPage('register')" style="background:none;border:none;color:#2563eb;font-weight:600;cursor:pointer;">Daftar</button>
+        </p>
+        <p style="text-align:center;font-size:0.75rem;color:#94a3b8;margin-top:12px;">Demo admin: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="a0c1c4cdc9cee0d3d0c1d2cbccc5d7c1d3c88ec3cfcd">[email&#160;protected]</a> / password</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ REGISTER ══ -->
+<div class="page" id="page-register">
+  <div style="min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:48px 24px;">
+    <div style="width:100%;max-width:420px;">
+      <div style="text-align:center;margin-bottom:32px;">
+        <div style="width:52px;height:52px;background:#2563eb;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+          <i data-lucide="user-plus" style="width:24px;height:24px;color:white;"></i>
+        </div>
+        <h2 class="h-title" style="font-size:1.75rem;color:#0f172a;">Buat Akun</h2>
+        <p style="font-size:0.8125rem;color:#64748b;margin-top:6px;">Bergabung dan mulai booking</p>
+      </div>
+      <div class="card" style="padding:32px;">
+        <div style="display:flex;flex-direction:column;gap:16px;margin-bottom:20px;">
+          <div><label class="lbl">Nama Lengkap</label><input type="text" id="rg-name" placeholder="Nama Anda" class="inp"></div>
+          <div><label class="lbl">Email</label><input type="email" id="rg-email" placeholder="nama@email.com" class="inp"></div>
+          <div><label class="lbl">Nomor Telepon</label><input type="tel" id="rg-phone" placeholder="0812xxxxxxxx" class="inp"></div>
+          <div><label class="lbl">Password</label><input type="password" id="rg-pw" placeholder="Min. 6 karakter" class="inp"></div>
+          <div><label class="lbl">Konfirmasi Password</label><input type="password" id="rg-cpw" placeholder="Ulangi password" class="inp"></div>
+        </div>
+        <button onclick="doRegister()" id="btn-reg-go" class="btn-primary" style="width:100%;justify-content:center;padding:13px;">Daftar Sekarang</button>
+        <div class="divider"></div>
+        <p style="text-align:center;font-size:0.8125rem;color:#64748b;">
+          Sudah punya akun? <button onclick="showPage('login')" style="background:none;border:none;color:#2563eb;font-weight:600;cursor:pointer;">Masuk</button>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ══════════════════════════════════════════ MODAL SERVICE ══ -->
+<div id="modal-svc" class="modal-overlay" style="display:none;">
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+      <h3 class="h-title" id="modal-svc-title" style="font-size:1.25rem;color:#0f172a;">Tambah Layanan</h3>
+      <button onclick="closeSvcModal()" style="background:none;border:none;cursor:pointer;padding:6px;border-radius:8px;color:#64748b;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='none'">
+        <i data-lucide="x" style="width:20px;height:20px;"></i>
+      </button>
+    </div>
+    <input type="hidden" id="svc-id">
+    <div style="display:flex;flex-direction:column;gap:16px;margin-bottom:24px;">
+      <div><label class="lbl">Nama Layanan *</label><input type="text" id="svc-name" class="inp" placeholder="Contoh: Basic Wash"></div>
+      <div><label class="lbl">Deskripsi</label><textarea id="svc-desc" rows="3" class="inp" style="resize:none;" placeholder="Deskripsi singkat layanan..."></textarea></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div><label class="lbl">Harga (Rp) *</label><input type="number" id="svc-price" class="inp" placeholder="50000" min="0"></div>
+        <div><label class="lbl">Durasi (menit) *</label><input type="number" id="svc-dur" class="inp" placeholder="30" min="1"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div><label class="lbl">Kategori *</label>
+          <select id="svc-cat" class="inp">
+            <option value="basic">Basic</option>
+            <option value="premium">Premium</option>
+            <option value="ultimate">Ultimate</option>
+          </select>
+        </div>
+        <div><label class="lbl">Status</label>
+          <select id="svc-status" class="inp">
+            <option value="1">Aktif</option>
+            <option value="0">Nonaktif</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button onclick="closeSvcModal()" class="btn-secondary" style="flex:1;justify-content:center;">Batal</button>
+      <button onclick="saveSvc()" id="btn-save-svc" class="btn-primary" style="flex:1;justify-content:center;">
+        <i data-lucide="save" style="width:15px;height:15px;"></i> Simpan
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer style="background:#0f172a;color:white;padding:40px 24px;margin-top:80px;">
+  <div style="max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:30px;height:30px;background:#2563eb;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+        <i data-lucide="droplets" style="width:15px;height:15px;color:white;"></i>
+      </div>
+      <span class="h-title" style="color:white;font-size:1.1rem;">Sparkle<span style="color:#93c5fd;">Wash</span></span>
+    </div>
+    <p style="font-size:0.8rem;color:#475569;">© 2025 SparkleWash. Sistem Booking Cuci Mobil Online.</p>
+    <p style="font-size:0.75rem;color:#334155;">Jl. Raya Darmo No. 10, Surabaya</p>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════ JAVASCRIPT ══ -->
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+/**
+ * SparkleWash — Frontend Application
+ * @namespace SW
+ */
+const SW = (() => {
+
+  // ── State ──────────────────────────────────────────────
+  let user      = null;   // session user
+  let svcCache  = [];     // services cache
+  let selSvcId  = null;   // booking: selected service id
+  let selSvcPx  = 0;      // booking: selected service base price
+
+  // ── API ────────────────────────────────────────────────
+  /**
+   * Panggil api.php
+   * @param {string} action
+   * @param {string} method
+   * @param {Object} data
+   * @returns {Promise<Object>}
+   */
+  async function api(action, method = 'GET', data = {}) {
+    const url = `api.php?action=${action}`;
+    const opt = { method };
+    if (method === 'POST') {
+      const fd = new FormData();
+      for (const k in data) fd.append(k, data[k]);
+      opt.body = fd;
+    }
+    try {
+      const res = await fetch(method === 'GET' ? `${url}&${new URLSearchParams(data)}` : url, opt);
+      return await res.json();
+    } catch {
+      return { success: false, message: 'Koneksi gagal. Pastikan server PHP aktif.' };
+    }
+  }
+
+  // ── Format ─────────────────────────────────────────────
+  const rp  = n => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(n);
+  const tgl = s => new Date(s).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  /** Render badge status */
+  function badgeHtml(status) {
+    const map = { pending:'Menunggu', confirmed:'Dikonfirmasi', in_progress:'Sedang Proses', completed:'Selesai', cancelled:'Dibatalkan' };
+    return `<span class="badge badge-${status}">${map[status] || status}</span>`;
+  }
+
+  // ── Auth ───────────────────────────────────────────────
+  async function checkSession() {
+    const r = await api('check_session');
+    if (r.success && r.logged_in) { user = r.user; renderNav(); }
+  }
+
+  function renderNav() {
+    if (user) {
+      document.getElementById('btn-login').style.display    = 'none';
+      document.getElementById('btn-register').style.display = 'none';
+      document.getElementById('user-menu').style.display    = 'flex';
+      document.getElementById('user-name-nav').textContent  = user.name.split(' ')[0];
+      // Percabangan: tampilkan menu admin jika role admin
+      if (user.role === 'admin') document.getElementById('nav-admin').style.display = 'block';
+    } else {
+      document.getElementById('btn-login').style.display    = '';
+      document.getElementById('btn-register').style.display = '';
+      document.getElementById('user-menu').style.display    = 'none';
+      document.getElementById('nav-admin').style.display    = 'none';
+    }
+  }
+
+  async function doLogin() {
+    const email = document.getElementById('li-email').value.trim();
+    const pw    = document.getElementById('li-pw').value;
+    if (!email || !pw) return alert2('warning', 'Form belum lengkap', 'Isi email dan password!');
+    setBusy('btn-login-go', true, 'Masuk');
+    const r = await api('login', 'POST', { email, password: pw });
+    setBusy('btn-login-go', false, 'Masuk');
+    if (r.success) {
+      await checkSession();
+      Swal.fire({ icon: 'success', title: 'Login Berhasil!', timer: 1300, showConfirmButton: false });
+      // Percabangan: arahkan sesuai role
+      showPage(user?.role === 'admin' ? 'admin' : 'home');
+    } else alert2('error', 'Login Gagal', r.message);
+  }
+
+  async function doRegister() {
+    const d = {
+      name:             document.getElementById('rg-name').value.trim(),
+      email:            document.getElementById('rg-email').value.trim(),
+      phone:            document.getElementById('rg-phone').value.trim(),
+      password:         document.getElementById('rg-pw').value,
+      confirm_password: document.getElementById('rg-cpw').value,
+    };
+    setBusy('btn-reg-go', true, 'Daftar Sekarang');
+    const r = await api('register', 'POST', d);
+    setBusy('btn-reg-go', false, 'Daftar Sekarang');
+    if (r.success) {
+      Swal.fire({ icon: 'success', title: 'Registrasi Berhasil!', text: 'Silakan login.', confirmButtonColor: '#2563eb' });
+      showPage('login');
+    } else alert2('error', 'Gagal', r.message);
+  }
+
+  async function logout() {
+    await api('logout');
+    user = null; renderNav(); showPage('home');
+    Swal.fire({ icon: 'success', title: 'Logout berhasil', timer: 1200, showConfirmButton: false });
+  }
+
+  function requireLogin(cb) {
+    if (user) { cb(); return; }
+    Swal.fire({ icon: 'info', title: 'Perlu Login', text: 'Silakan login dahulu.', confirmButtonText: 'Login', confirmButtonColor: '#2563eb' })
+      .then(r => { if (r.isConfirmed) showPage('login'); });
+  }
+
+  // ── Services (publik) ───────────────────────────────────
+  async function fetchServices() {
+    if (!svcCache.length) {
+      const r = await api('get_services');
+      if (r.success) svcCache = r.data;
+    }
+    return svcCache;
+  }
+
+  async function loadHomePreview() {
+    const list = await fetchServices();
+    const el   = document.getElementById('home-preview');
+    // Pengulangan: slice array — ambil 3 pertama
+    el.innerHTML = list.slice(0, 3).map(s => `
+      <div class="card card-lift" style="padding:22px;">
+        <p class="label-xs" style="margin-bottom:8px;">${s.category}</p>
+        <h3 style="font-weight:700;font-size:0.9375rem;margin-bottom:6px;color:#0f172a;">${s.name}</h3>
+        <p style="font-size:0.8rem;color:#64748b;margin-bottom:14px;">${s.duration} menit</p>
+        <p class="h-title" style="font-size:1.25rem;color:#2563eb;">${rp(s.price)}</p>
+      </div>`).join('');
+    lucide.createIcons();
+  }
+
+  async function loadServicesPage(filter = 'all') {
+    const list = await fetchServices();
+    const el   = document.getElementById('services-grid');
+    // Percabangan + Pengulangan: filter dan map
+    const filtered = filter === 'all' ? list : list.filter(s => s.category === filter);
+    if (!filtered.length) { el.innerHTML = '<p style="color:#94a3b8;padding:40px;text-align:center;">Tidak ada layanan.</p>'; return; }
+
+    // Array warna per kategori
+    const colors = { basic: { bg: '#eff6ff', accent: '#2563eb', label: '#1e40af' }, 
+    premium: { bg: '#fff7ed', accent: '#f97316', label: '#9a3412' },
+    ultimate: { bg: '#faf5ff', accent: '#9333ea', label: '#6b21a8' } };
+
+    el.innerHTML = filtered.map(s => {
+      const c = colors[s.category] || colors.basic;
+      return `
+        <div class="card card-lift" style="overflow:hidden;">
+          <div style="background:${c.bg};padding:20px 22px 16px;">
+            <span style="font-size:0.72rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:${c.label};background:white;padding:3px 10px;border-radius:99px;">${s.category}</span>
+          </div>
+          <div style="padding:20px 22px;">
+            <h3 style="font-weight:700;font-size:1rem;color:#0f172a;margin-bottom:8px;">${s.name}</h3>
+            <p style="font-size:0.8rem;color:#64748b;line-height:1.6;margin-bottom:14px;">${s.description || ''}</p>
+            <div style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:#94a3b8;margin-bottom:16px;">
+              <i data-lucide="clock" style="width:13px;height:13px;"></i> ${s.duration} menit
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span class="h-title" style="font-size:1.25rem;color:${c.accent};">${rp(s.price)}</span>
+              <button onclick="pickSvc(${s.id},${s.price})" class="btn-primary" style="padding:8px 16px;font-size:0.8rem;">Pilih</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+    lucide.createIcons();
+  }
+
+  function filterCat(btn, cat) {
+    document.querySelectorAll('.pill').forEach(p => { p.className = 'pill pill-idle'; });
+    btn.className = 'pill pill-active';
+    loadServicesPage(cat);
+  }
+
+  function pickSvc(id, price) {
+    if (!user) { requireLogin(() => {}); return; }
+    selSvcId = id; selSvcPx = price;
+    showPage('booking');
+    setTimeout(() => highlightSvc(id), 120);
+  }
+
+  // ── Booking ─────────────────────────────────────────────
+  async function loadBkServices() {
+    const list = await fetchServices();
+    const el   = document.getElementById('bk-list');
+    el.innerHTML = list.map(s => `
+      <div class="svc-opt ${selSvcId == s.id ? 'picked' : ''}"
+           data-id="${s.id}" data-px="${s.price}"
+           onclick="selectSvc(${s.id}, ${s.price}, this)">
+        <div style="flex:1;">
+          <p style="font-weight:600;font-size:0.875rem;color:#0f172a;">${s.name}</p>
+          <p style="font-size:0.75rem;color:#64748b;margin-top:2px;">${s.duration} menit · <span style="text-transform:capitalize;">${s.category}</span></p>
+        </div>
+        <span class="h-title" style="font-size:1rem;color:#2563eb;white-space:nowrap;">${rp(s.price)}</span>
+      </div>`).join('');
+  }
+
+  function selectSvc(id, px, el) {
+    selSvcId = id; selSvcPx = px;
+    // Pengulangan: forEach reset semua opsi
+    document.querySelectorAll('.svc-opt').forEach(o => o.classList.remove('picked'));
+    el.classList.add('picked');
+    calcPreview();
+  }
+
+  function highlightSvc(id) {
+    document.querySelectorAll('.svc-opt').forEach(o => {
+      o.classList.toggle('picked', parseInt(o.dataset.id) === id);
+    });
+  }
+
+  function calcPreview() {
+    if (!selSvcId) return;
+    // Array multiplier tipe kendaraan
+    const mx = { sedan: 1.0, mpv: 1.2, suv: 1.3, truck: 1.5, motorcycle: 0.7 };
+    const t   = document.getElementById('vtype').value;
+    const p   = Math.round(selSvcPx * (mx[t] || 1.0));
+    document.getElementById('price-preview').style.display = 'block';
+    document.getElementById('price-val').textContent = rp(p);
+  }
+
+  function goStep(n) {
+    // Percabangan: validasi per step
+    if (n === 2 && !selSvcId) return alert2('warning', 'Pilih Layanan', 'Pilih layanan terlebih dahulu!');
+    if (n === 3 && !document.getElementById('vplate').value.trim()) return alert2('warning', 'Plat Kosong', 'Masukkan plat nomor kendaraan!');
+
+    // Pengulangan: for loop untuk render semua step
+    for (let i = 1; i <= 3; i++) {
+      document.getElementById(`bs${i}`).style.display = i === n ? 'block' : 'none';
+      const dot  = document.getElementById(`sd${i}`);
+      dot.className = 'step-dot ' + (i < n ? 'step-done' : i === n ? 'step-active' : 'step-inactive');
+      // Update label warna
+      const slKey = `sl${i}`;
+      const slEl  = document.getElementById(slKey);
+      if (slEl) slEl.style.color = i <= n ? '#0f172a' : '#94a3b8';
+    }
+  }
+
+  async function submitBooking() {
+    const date  = document.getElementById('bdate').value;
+    const time  = document.getElementById('btime').value;
+    if (!date || !time) return alert2('warning', 'Belum Lengkap', 'Pilih tanggal dan jam!');
+
+    const ok = await Swal.fire({
+      icon: 'question', title: 'Konfirmasi Booking',
+      html: `<b>${tgl(date)}</b> pukul <b>${time.substring(0, 5)}</b>`,
+      showCancelButton: true, confirmButtonText: 'Ya, Booking!', cancelButtonText: 'Batal', confirmButtonColor: '#2563eb',
+    });
+    if (!ok.isConfirmed) return;
+
+    setBusy('btn-submit-bk', true, 'Konfirmasi');
+    const r = await api('create_booking', 'POST', {
+      service_id:    selSvcId,
+      vehicle_plate: document.getElementById('vplate').value.trim(),
+      vehicle_type:  document.getElementById('vtype').value,
+      booking_date:  date,
+      booking_time:  time,
+      notes:         document.getElementById('bnotes').value.trim(),
+    });
+    setBusy('btn-submit-bk', false, 'Konfirmasi');
+
+    if (r.success) {
+      await Swal.fire({
+        icon: 'success', title: 'Booking Berhasil! 🎉',
+        html: `Kode: <strong>${r.booking_code}</strong><br>Total: <strong>${rp(r.total_price)}</strong>`,
+        confirmButtonColor: '#2563eb',
+      });
+      selSvcId = null;
+      showPage('my-bookings');
+    } else alert2('error', 'Booking Gagal', r.message);
+  }
+
+  // ── My Bookings ─────────────────────────────────────────
+  async function loadMyBookings() {
+    const el = document.getElementById('my-bookings-list');
+    el.innerHTML = '<div class="spinner"></div>';
+    const r  = await api('get_my_bookings');
+    if (!r.success) { el.innerHTML = `<p style="text-align:center;color:#94a3b8;padding:48px;">${r.message}</p>`; return; }
+    if (!r.data.length) {
+      el.innerHTML = `
+        <div style="text-align:center;padding:80px 24px;color:#94a3b8;">
+          <i data-lucide="calendar-off" style="width:48px;height:48px;opacity:0.3;display:block;margin:0 auto 16px;"></i>
+          <p style="font-weight:600;font-size:1rem;margin-bottom:8px;">Belum ada booking</p>
+          <p style="font-size:0.8rem;margin-bottom:20px;">Mulai pesan layanan cuci mobil pertama Anda</p>
+          <button onclick="requireLogin(()=>showPage('booking'))" class="btn-primary">Buat Booking</button>
+        </div>`;
+      lucide.createIcons(); return;
+    }
+    // Pengulangan: map array ke HTML card
+    el.innerHTML = r.data.map(b => `
+      <div class="card" style="padding:24px;margin-bottom:16px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+          <div>
+            <p class="label-xs" style="margin-bottom:4px;">Kode Booking</p>
+            <p class="h-title" style="font-size:1rem;color:#0f172a;">${b.booking_code}</p>
+          </div>
+          ${badgeHtml(b.status)}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;">
+          <div><p class="label-xs" style="margin-bottom:4px;">Layanan</p><p style="font-size:0.875rem;font-weight:500;">${b.service_name}</p></div>
+          <div><p class="label-xs" style="margin-bottom:4px;">Kendaraan</p><p style="font-size:0.875rem;font-weight:500;">${b.vehicle_plate} <span style="text-transform:capitalize;">(${b.vehicle_type})</span></p></div>
+          <div><p class="label-xs" style="margin-bottom:4px;">Jadwal</p><p style="font-size:0.875rem;font-weight:500;">${tgl(b.booking_date)} · ${b.booking_time?.substring(0,5)}</p></div>
+          <div><p class="label-xs" style="margin-bottom:4px;">Total</p><p class="h-title" style="font-size:1.0625rem;color:#2563eb;">${rp(b.total_price)}</p></div>
+        </div>
+        ${b.notes ? `<p style="margin-top:14px;font-size:0.8rem;color:#64748b;background:#f8fafc;padding:10px 14px;border-radius:8px;">📝 ${b.notes}</p>` : ''}
+      </div>`).join('');
+  }
+
+  // ── Admin: Stats ─────────────────────────────────────────
+  async function loadAdminStats() {
+    const r  = await api('get_statistics');
+    if (!r.success) return;
+    const s  = r.data;
+    const el = document.getElementById('admin-stats');
+    // Array kartu statistik
+    const cards = [
+      { label: 'Total Booking',   val: s.total,          icon: 'calendar',     color: '#2563eb', bg: '#eff6ff' },
+      { label: 'Menunggu',        val: s.pending,         icon: 'clock',        color: '#f59e0b', bg: '#fffbeb' },
+      { label: 'Selesai',         val: s.completed,       icon: 'check-circle', color: '#22c55e', bg: '#f0fdf4' },
+      { label: 'Pendapatan',      val: rp(s.revenue),     icon: 'banknote',     color: '#10b981', bg: '#ecfdf5' },
+    ];
+    el.innerHTML = cards.map(c => `
+      <div class="card" style="padding:22px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <p style="font-size:0.8rem;color:#64748b;">${c.label}</p>
+          <div style="width:36px;height:36px;background:${c.bg};border-radius:10px;display:flex;align-items:center;justify-content:center;">
+            <i data-lucide="${c.icon}" style="width:17px;height:17px;color:${c.color};"></i>
+          </div>
+        </div>
+        <p class="h-title" style="font-size:1.625rem;color:#0f172a;">${c.val}</p>
+      </div>`).join('');
+    lucide.createIcons();
+  }
+
+  // ── Admin: Bookings ──────────────────────────────────────
+  async function loadAdminBk() {
+    const status = document.getElementById('filter-status')?.value || '';
+    const r      = await api('get_all_bookings', 'GET', { status });
+    const tb     = document.getElementById('bk-table');
+    if (!r.success || !r.data.length) {
+      tb.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:48px;color:#94a3b8;">Tidak ada data booking.</td></tr>'; return;
+    }
+    tb.innerHTML = r.data.map(b => `
+      <tr class="tbl-row">
+        <td style="font-weight:600;color:#2563eb;font-size:0.8rem;">${b.booking_code}</td>
+        <td>
+          <p style="font-weight:600;">${b.customer_name}</p>
+          <p style="font-size:0.75rem;color:#94a3b8;">${b.customer_phone}</p>
+        </td>
+        <td>${b.service_name}</td>
+        <td>
+          <p>${b.vehicle_plate}</p>
+          <p style="font-size:0.75rem;color:#94a3b8;text-transform:capitalize;">${b.vehicle_type}</p>
+        </td>
+        <td>
+          <p>${tgl(b.booking_date)}</p>
+          <p style="font-size:0.75rem;color:#94a3b8;">${b.booking_time?.substring(0,5)}</p>
+        </td>
+        <td class="h-title" style="color:#2563eb;">${rp(b.total_price)}</td>
+        <td>${badgeHtml(b.status)}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <select onchange="updateBkStatus(${b.id}, this.value)" class="inp" style="padding:6px 10px;font-size:0.78rem;width:auto;">
+              <option value="">Ubah Status</option>
+              <option value="pending">Pending</option>
+              <option value="confirmed">Konfirmasi</option>
+              <option value="in_progress">Proses</option>
+              <option value="completed">Selesai</option>
+              <option value="cancelled">Batalkan</option>
+            </select>
+            <button onclick="deleteBk(${b.id})" class="btn-danger" style="padding:6px 10px;">
+              <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+            </button>
+          </div>
+        </td>
+      </tr>`).join('');
+    lucide.createIcons();
+  }
+
+  async function updateBkStatus(id, status) {
+    if (!status) return;
+    const r = await api('update_booking_status', 'POST', { booking_id: id, status });
+    if (r.success) { Swal.fire({ icon: 'success', title: 'Status diperbarui', timer: 1100, showConfirmButton: false }); loadAdminBk(); loadAdminStats(); }
+    else alert2('error', 'Gagal', r.message);
+  }
+
+  async function deleteBk(id) {
+    const ok = await Swal.fire({ icon: 'warning', title: 'Hapus Booking?', text: 'Data akan dihapus permanen.',
+      showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal', confirmButtonColor: '#dc2626' });
+    if (!ok.isConfirmed) return;
+    const r = await api('delete_booking', 'POST', { booking_id: id });
+    if (r.success) { Swal.fire({ icon: 'success', title: 'Dihapus!', timer: 1100, showConfirmButton: false }); loadAdminBk(); loadAdminStats(); }
+    else alert2('error', 'Gagal', r.message);
+  }
+
+  // ── Admin: Services CRUD ─────────────────────────────────
+  async function loadAdminSvc() {
+    const r  = await api('get_all_services');
+    const tb = document.getElementById('svc-table');
+    if (!r.success || !r.data.length) {
+      tb.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:48px;color:#94a3b8;">Belum ada layanan.</td></tr>'; return;
+    }
+    const catColor = { basic: '#2563eb', premium: '#f97316', ultimate: '#9333ea' };
+    tb.innerHTML = r.data.map(s => `
+      <tr class="tbl-row">
+        <td>
+          <p style="font-weight:600;">${s.name}</p>
+          <p style="font-size:0.75rem;color:#94a3b8;">${s.description?.substring(0,55) || ''}${s.description?.length > 55 ? '…' : ''}</p>
+        </td>
+        <td><span style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:${catColor[s.category]||'#64748b'};">${s.category}</span></td>
+        <td class="h-title" style="color:#2563eb;font-size:0.9375rem;">${rp(s.price)}</td>
+        <td style="color:#64748b;">${s.duration} mnt</td>
+        <td><span class="badge ${s.is_active == '1' ? 'badge-active' : 'badge-inactive'}">${s.is_active == '1' ? 'Aktif' : 'Nonaktif'}</span></td>
+        <td>
+          <div style="display:flex;gap:8px;">
+            <button onclick="openSvcModal(${s.id})" class="btn-edit">
+              <i data-lucide="pencil" style="width:13px;height:13px;"></i> Edit
+            </button>
+            <button onclick="deleteSvc(${s.id})" class="btn-danger">
+              <i data-lucide="trash-2" style="width:13px;height:13px;"></i> Hapus
+            </button>
+          </div>
+        </td>
+      </tr>`).join('');
+    lucide.createIcons();
+  }
+
+  function openSvcModal(id = null) {
+    document.getElementById('modal-svc-title').textContent = id ? 'Edit Layanan' : 'Tambah Layanan';
+    // Reset form
+    ['svc-id','svc-name','svc-desc','svc-price','svc-dur'].forEach(k => document.getElementById(k).value = '');
+    document.getElementById('svc-cat').value    = 'basic';
+    document.getElementById('svc-status').value = '1';
+
+    if (id) {
+      // Isi form dengan data layanan yang dipilih
+      api('get_all_services').then(r => {
+        if (!r.success) return;
+        const s = r.data.find(x => x.id == id);
+        if (!s) return;
+        document.getElementById('svc-id').value     = s.id;
+        document.getElementById('svc-name').value   = s.name;
+        document.getElementById('svc-desc').value   = s.description || '';
+        document.getElementById('svc-price').value  = s.price;
+        document.getElementById('svc-dur').value    = s.duration;
+        document.getElementById('svc-cat').value    = s.category;
+        document.getElementById('svc-status').value = s.is_active;
+      });
+    }
+    document.getElementById('modal-svc').style.display = 'flex';
+  }
+
+  function closeSvcModal() {
+    document.getElementById('modal-svc').style.display = 'none';
+  }
+
+  async function saveSvc() {
+    const id = document.getElementById('svc-id').value;
+    const d  = {
+      name:        document.getElementById('svc-name').value.trim(),
+      description: document.getElementById('svc-desc').value.trim(),
+      price:       document.getElementById('svc-price').value,
+      duration:    document.getElementById('svc-dur').value,
+      category:    document.getElementById('svc-cat').value,
+      is_active:   document.getElementById('svc-status').value,
+    };
+    if (id) d.id = id;
+    setBusy('btn-save-svc', true, 'Simpan');
+    const r = await api(id ? 'update_service' : 'create_service', 'POST', d);
+    setBusy('btn-save-svc', false, 'Simpan');
+    if (r.success) {
+      Swal.fire({ icon: 'success', title: r.message, timer: 1400, showConfirmButton: false });
+      closeSvcModal();
+      svcCache = []; // reset cache agar reload
+      loadAdminSvc();
+    } else alert2('error', 'Gagal', r.message);
+  }
+
+  async function deleteSvc(id) {
+    const ok = await Swal.fire({ icon: 'warning', title: 'Hapus Layanan?',
+      text: 'Layanan dengan booking aktif akan dinonaktifkan.',
+      showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal', confirmButtonColor: '#dc2626' });
+    if (!ok.isConfirmed) return;
+    const r = await api('delete_service', 'POST', { id });
+    if (r.success) {
+      Swal.fire({ icon: 'success', title: r.message, timer: 1400, showConfirmButton: false });
+      svcCache = []; loadAdminSvc();
+    } else alert2('error', 'Gagal', r.message);
+  }
+
+  // ── Admin Tabs ───────────────────────────────────────────
+  function switchTab(tab) {
+    // Pengulangan: forEach sembunyikan semua tab
+    document.querySelectorAll('[id^="tab-"]').forEach(el => el.style.display = 'none');
+    document.getElementById(`tab-${tab}`).style.display = 'block';
+
+    document.querySelectorAll('.admin-tab').forEach(btn => {
+      const active = btn.dataset.tab === tab;
+      btn.style.color       = active ? '#2563eb' : '#64748b';
+      btn.style.borderBottom = active ? '2px solid #2563eb' : '2px solid transparent';
+    });
+
+    if (tab === 'bookings') loadAdminBk();
+    if (tab === 'svc')      loadAdminSvc();
+  }
+
+  // ── Page Router ──────────────────────────────────────────
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const pg = document.getElementById(`page-${name}`);
+    if (pg) { pg.classList.add('active'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    // Percabangan: switch untuk load data per halaman
+    switch (name) {
+      case 'home':        loadHomePreview(); break;
+      case 'services':    loadServicesPage(); break;
+      case 'booking':
+        document.getElementById('bdate').min = new Date().toISOString().split('T')[0];
+        loadBkServices(); goStep(1); break;
+      case 'my-bookings': loadMyBookings(); break;
+      case 'admin':
+        if (user?.role !== 'admin') { showPage('home'); return; }
+        loadAdminStats(); loadAdminBk(); break;
+    }
+  }
+
+  // ── Helpers ──────────────────────────────────────────────
+  function alert2(icon, title, text) {
+    Swal.fire({ icon, title, text, confirmButtonColor: '#2563eb' });
+  }
+
+  function setBusy(id, busy, label) {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.disabled     = busy;
+    b.textContent  = busy ? 'Memproses…' : label;
+  }
+
+  // ── Init ─────────────────────────────────────────────────
+  async function init() {
+    await checkSession();
+    loadHomePreview();
+    // Tutup modal klik area luar
+    document.getElementById('modal-svc').addEventListener('click', function(e) {
+      if (e.target === this) closeSvcModal();
+    });
+    lucide.createIcons();
+  }
+
+  return {
+    init, showPage,
+    doLogin, doRegister, logout, requireLogin,
+    pickSvc, selectSvc, calcPreview, filterCat, goStep, submitBooking,
+    openSvcModal, closeSvcModal, saveSvc, deleteSvc,
+    switchTab, loadAdminSvc,
+    updateBkStatus, deleteBk,
+  };
+})();
+
+// ── Global wrappers ──────────────────────────────────────
+const showPage       = p            => SW.showPage(p);
+const requireLogin   = cb           => SW.requireLogin(cb);
+const doLogin        = ()           => SW.doLogin();
+const doRegister     = ()           => SW.doRegister();
+const logout         = ()           => SW.logout();
+const goStep         = n            => SW.goStep(n);
+const submitBooking  = ()           => SW.submitBooking();
+const calcPreview    = ()           => SW.calcPreview();
+const filterCat      = (b, c)       => SW.filterCat(b, c);
+const openSvcModal   = (id)         => SW.openSvcModal(id);
+const closeSvcModal  = ()           => SW.closeSvcModal();
+const saveSvc        = ()           => SW.saveSvc();
+const switchTab      = (tab)        => SW.switchTab(tab);
+const updateBkStatus = (id, status) => SW.updateBkStatus(id, status);
+const deleteBk       = (id)         => SW.deleteBk(id);
+const deleteSvc      = (id)         => SW.deleteSvc(id);
+const pickSvc        = (id, px)     => SW.pickSvc(id, px);
+const selectSvc      = (id, px, el) => SW.selectSvc(id, px, el);
+
+document.addEventListener('DOMContentLoaded', () => SW.init());
+</script>
+</body>
+</html>
